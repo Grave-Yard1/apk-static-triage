@@ -50,9 +50,11 @@ def format_markdown(report: TriageReport) -> str:
         "| --- | --- | --- | --- | --- | --- |",
     ]
     for f in report.findings:
+        title = f.title.replace("|", "\\|")
+        detail = f.detail.replace("|", "\\|")
         lines.append(
             f"| {f.severity.upper()} | `{f.rule_id}` | {f.category} | "
-            f"{f.title.replace('|', '\\|')} | `{f.location}` | {f.detail.replace('|', '\\|')} |"
+            f"{title} | `{f.location}` | {detail} |"
         )
     return "\n".join(lines)
 
