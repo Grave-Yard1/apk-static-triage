@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "apk-static-triage"
-version = "0.1.0"
-description = "Lightweight, zero-dependency static triage scanner for Android APK archives and decoded manifests."
+version = "0.2.0"
+description = "zero-dep python triage tool for android apk archives and binary manifests"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 authors = [{ name = "Hammad", email = "graveyard.pc951@gmail.com" }]
-keywords = ["android", "apk", "mobile-security", "static-analysis", "triage", "appsec"]
+keywords = ["android", "apk", "axml", "mobile-security", "static-analysis", "sarif"]
 
 [project.scripts]
 apk-static-triage = "apk_static_triage.cli:main"

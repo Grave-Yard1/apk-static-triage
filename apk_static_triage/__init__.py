@@ -1,3 +1,3 @@
-"""Zero-dependency static triage scanner for Android APK archives."""
+"""Static security triage scanner for Android APK archives."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

@@ -1,4 +1,4 @@
-"""Command-line interface for apk-static-triage."""
+"""CLI for apk-static-triage."""
 
 from __future__ import annotations
 
@@ -15,28 +15,28 @@ from apk_static_triage.reporter import format_report
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="apk-static-triage",
-        description="Zero-dependency static security triage for Android APK archives.",
+        description="Zero-dep static triage for Android APK archives.",
     )
-    parser.add_argument("apk", type=Path, help="Path to an APK (or ZIP) file to inspect.")
+    parser.add_argument("apk", type=Path, help="Path to an APK (or ZIP) file.")
     parser.add_argument(
         "-f",
         "--format",
-        choices=["text", "json", "markdown"],
+        choices=["text", "json", "markdown", "sarif"],
         default="text",
-        help="Output report format (default: text).",
+        help="Output format (default: text).",
     )
     parser.add_argument("-o", "--output", type=Path, help="Write report output to a file.")
     parser.add_argument(
         "--max-bytes",
         type=int,
-        default=5 * 1024 * 1024,
-        help="Maximum uncompressed entry size to scan for secrets/URLs (default: 5 MiB).",
+        default=16 * 1024 * 1024,
+        help="Max uncompressed entry size to scan for secrets/URLs (default: 16 MiB).",
     )
     parser.add_argument(
         "--fail-on",
         choices=["critical", "high", "medium", "low"],
         default=None,
-        help="Exit with code 2 if any finding meets or exceeds this severity.",
+        help="Exit 2 if any finding meets or exceeds this severity.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return parser

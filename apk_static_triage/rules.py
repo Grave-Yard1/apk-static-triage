@@ -1,45 +1,39 @@
-"""Detection rules for Android permissions, manifest flags, and secret patterns."""
+"""Rules for Android permissions, manifest checks, and secret scanning."""
 
 from __future__ import annotations
 
 import re
 
-# Mapping of dangerous/sensitive Android permissions to (severity, rationale).
+# permission -> (severity, short note)
 RISKY_PERMISSIONS: dict[str, tuple[str, str]] = {
     "android.permission.BIND_ACCESSIBILITY_SERVICE": (
         "high",
-        "Grants full screen reading and UI automation capabilities; frequently abused by malware.",
+        "can read the screen and drive UI actions; often abused by malware",
     ),
     "android.permission.REQUEST_INSTALL_PACKAGES": (
         "high",
-        "Allows requesting installation of arbitrary APKs outside app stores.",
+        "can prompt installs of arbitrary APKs outside the store",
     ),
     "android.permission.SYSTEM_ALERT_WINDOW": (
         "high",
-        "Enables drawing overlays on top of other apps (tapjacking / phishing overlay risk).",
+        "overlay permission (tapjacking / phishing overlay risk)",
     ),
-    "android.permission.READ_SMS": ("high", "Reads SMS messages, including one-time passwords (OTPs)."),
-    "android.permission.RECEIVE_SMS": ("high", "Intercepts incoming SMS messages."),
-    "android.permission.SEND_SMS": ("high", "Sends SMS messages without explicit user typing."),
-    "android.permission.READ_CALL_LOG": ("medium", "Reads incoming/outgoing call history."),
-    "android.permission.MANAGE_EXTERNAL_STORAGE": (
-        "medium",
-        "Broad access to all shared storage files across the device.",
-    ),
-    "android.permission.QUERY_ALL_PACKAGES": (
-        "medium",
-        "Allows enumerating all installed apps on the device.",
-    ),
-    "android.permission.RECORD_AUDIO": ("medium", "Can record audio via the microphone."),
-    "android.permission.CAMERA": ("medium", "Can access the device camera."),
-    "android.permission.ACCESS_FINE_LOCATION": ("medium", "Can track precise GPS location."),
-    "android.permission.READ_CONTACTS": ("medium", "Reads the user's contacts database."),
-    "android.permission.READ_EXTERNAL_STORAGE": ("low", "Reads shared external storage."),
-    "android.permission.WRITE_EXTERNAL_STORAGE": ("low", "Writes to shared external storage."),
-    "android.permission.READ_PHONE_STATE": ("low", "Reads device/SIM state identifiers."),
+    "android.permission.READ_SMS": ("high", "reads SMS including OTP codes"),
+    "android.permission.RECEIVE_SMS": ("high", "intercepts incoming SMS"),
+    "android.permission.SEND_SMS": ("high", "sends SMS without user typing"),
+    "android.permission.READ_CALL_LOG": ("medium", "reads call history"),
+    "android.permission.MANAGE_EXTERNAL_STORAGE": ("medium", "broad access across shared storage"),
+    "android.permission.QUERY_ALL_PACKAGES": ("medium", "enumerates all installed apps"),
+    "android.permission.RECORD_AUDIO": ("medium", "microphone access"),
+    "android.permission.CAMERA": ("medium", "camera access"),
+    "android.permission.ACCESS_FINE_LOCATION": ("medium", "precise GPS location"),
+    "android.permission.READ_CONTACTS": ("medium", "reads contacts"),
+    "android.permission.READ_EXTERNAL_STORAGE": ("low", "reads shared storage"),
+    "android.permission.WRITE_EXTERNAL_STORAGE": ("low", "writes shared storage"),
+    "android.permission.READ_PHONE_STATE": ("low", "reads device/SIM identifiers"),
 }
 
-# Compiled secret/credential patterns: (rule_id, title, severity, regex).
+# (rule_id, title, severity, regex)
 SECRET_RULES: list[tuple[str, str, str, re.Pattern[str]]] = [
     (
         "SEC-001",
@@ -83,10 +77,29 @@ SECRET_RULES: list[tuple[str, str, str, re.Pattern[str]]] = [
         "medium",
         re.compile(
             r"(?i)\b(?:api[_-]?key|client[_-]?secret|auth[_-]?token|password|passwd)"
-            r"\s*[:=]\s*['\"]([A-Za-z0-9\-_/.+=!@#$%^&*]{8,})['\"]"
+            r"['\"]?\s*[:=]\s*['\"]([A-Za-z0-9\-_/.+=!@#$%^&*]{8,})['\"]"
         ),
     ),
 ]
+
+PLACEHOLDER_SUBSTRINGS = (
+    "your_api_key",
+    "your-api-key",
+    "your_token",
+    "your_secret",
+    "changeme",
+    "placeholder",
+    "replace_me",
+    "todo",
+    "dummy",
+    "xxxxxxxx",
+    "00000000",
+    "sample_key",
+)
+
+ENTROPY_ASSIGN_RE = re.compile(
+    r"(?i)\b(?:secret|token|key|bearer)['\"]?\s*[:=]\s*['\"]([A-Za-z0-9\-_/.+=]{20,120})['\"]"
+)
 
 HTTP_URL_PATTERN = re.compile(r"http://[a-zA-Z0-9][a-zA-Z0-9.\-]*\.[a-zA-Z]{2,}(?::\d+)?(?:/[^\s'\"<>]*)?")
 
