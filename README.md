@@ -1,5 +1,7 @@
 # apk-static-triage
 
+![CI](https://github.com/Grave-Yard1/apk-static-triage/actions/workflows/ci.yml/badge.svg)
+
 quick zero-dependency python cli for first-pass static triage on android apks.
 
 good for checking things before opening a bigger tool like jadx or mobsf, and it doesn't need java or apktool.
@@ -41,6 +43,31 @@ pip install -e .
 python3 -m apk_static_triage sample.apk
 python3 -m apk_static_triage sample.apk --format markdown -o triage.md
 python3 -m apk_static_triage sample.apk --format sarif -o triage.sarif --fail-on high
+```
+
+## sample output
+
+```text
+Target      : sample_demo.apk
+Package     : edu.example.demo [xml]
+Size        : 1647 bytes (7 entries, 1 DEX)
+Native ABIs : arm64-v8a
+Deep Links  : demoapp://*
+------------------------------------------------------------------------
+[CRITICAL] SEC-001 (secret): Embedded PEM private key header
+           Location: assets/config.json
+[HIGH    ] MAN-001 (manifest): App is debuggable
+[HIGH    ] MAN-005 (manifest): Exported receiver component
+           Detail  : .BootReceiver: exported without android:permission guard
+[HIGH    ] PERM-001 (permission): Sensitive permission: READ_SMS
+[HIGH    ] SEC-002 (secret): Possible AWS access key ID
+           Detail  : matched (redacted): AKIA...MPLE
+[HIGH    ] ZIP-001 (archive): Suspicious entry path (Zip Slip risk)
+[MEDIUM  ] NSC-002 (network): App trusts user-installed CA certificates
+[LOW     ] SEC-008 (secret): High-entropy key/token string
+           Detail  : redacted=a9K2...6wL0, entropy=4.81
+------------------------------------------------------------------------
+Summary: total=18 (critical=1, high=6, medium=5, low=5, info=1)
 ```
 
 ## tests
